@@ -1,0 +1,47 @@
+# Dependency policy: permissive licenses only, crates.io only, known vulnerabilities refused.
+# The cryptographic crates have exact versions in Cargo.toml: see the comments there.
+
+[graph]
+all-features = true
+
+[advisories]
+# Every RustSec advisory fails the check unless it is listed here with a reason.
+ignore = []
+yanked = "deny"
+
+[licenses]
+include-dev = true
+# An allowed license that no crate uses is an error, so that the list only grows on purpose.
+unused-allowed-license = "deny"
+unused-license-exception = "deny"
+allow = [
+    "Apache-2.0",
+    "MIT",
+    # rustix and linux-raw-sys (through tempfile, used by proptest), dual-licensed.
+    "Apache-2.0 WITH LLVM-exception",
+    # unicode-ident (through the proc-macro crates), required with MIT or Apache-2.0.
+    "Unicode-3.0",
+    # The bindings of libsecp256k1; rust-bitcoin and its crates, a reference of the tests.
+    "CC0-1.0",
+]
+exceptions = [
+    # hex_lit (a dependency of rust-bitcoin, so of the tests only) is MITNFA: the MIT text
+    # plus one clause, that a substantially modified redistribution must not keep the
+    # original author's bug-report addresses.
+    { crate = "hex_lit", allow = ["MITNFA"] },
+]
+confidence-threshold = 0.93
+
+[bans]
+# The shipped graph (dev-dependencies aside, cargo-deny's default) has no duplicate version.
+multiple-versions = "deny"
+# Older versions under `rand` 0.8, which the bindings of libsecp256k1 take only when `bip324`,
+# a reference of the tests, asks for it.
+skip-tree = ["rand@0.8"]
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

@@ -1,0 +1,38 @@
+{
+"v1": [
+["none", "", "00000000000000000000000000000000"],
+["LookupHost", "1.2.3.4", "00000000000000000000ffff01020304"],
+["LookupHost", "1a1b:2a2b:3a3b:4a4b:5a5b:6a6b:7a7b:8a8b", "1a1b2a2b3a3b4a4b5a5b6a6b7a7b8a8b"],
+["SetSpecial", "pg6mmjiyjmcrsslvykfwnntlaru7p5svn6y2ymmju6nubxndf4pscryd.onion", "00000000000000000000000000000000"],
+["SetInternal", "a", "fd6b88c08724ca978112ca1bbdcafac2"]
+],
+"v2": [
+["none", "", "021000000000000000000000000000000000"],
+["LookupHost", "1.2.3.4", "010401020304"],
+["LookupHost", "1a1b:2a2b:3a3b:4a4b:5a5b:6a6b:7a7b:8a8b", "02101a1b2a2b3a3b4a4b5a5b6a6b7a7b8a8b"],
+["SetSpecial", "kpgvmscirrdqpekbqjsvw5teanhatztpp2gl6eee4zkowvwfxwenqaid.onion", "042053cd5648488c4707914182655b7664034e09e66f7e8cbf1084e654eb56c5bd88"],
+["SetInternal", "a", "0210fd6b88c08724ca978112ca1bbdcafac2"]
+],
+"read": [
+{"encoded": "010401020304", "is_valid": true, "shown": "1.2.3.4"},
+{"encoded": "01040102", "is_valid": false, "refused_for": "end of data"},
+{"encoded": "010501020304", "is_valid": false, "refused_for": "BIP155 IPv4 address with length 5 (should be 4)"},
+{"encoded": "01fd010201020304", "is_valid": false, "refused_for": "Address too long: 513 > 512"},
+{"encoded": "02100102030405060708090a0b0c0d0e0f10", "is_valid": true, "shown": "102:304:506:708:90a:b0c:d0e:f10"},
+{"encoded": "0210fd6b88c08724ca978112ca1bbdcafac2", "is_valid": false, "shown": "zklycewkdo64v6wc.internal"},
+{"encoded": "020400", "is_valid": false, "refused_for": "BIP155 IPv6 address with length 4 (should be 16)"},
+{"encoded": "021000000000000000000000ffff01020304", "is_valid": false},
+{"encoded": "0210fd87d87eeb430102030405060708090a", "is_valid": false},
+{"encoded": "030af1f2f3f4f5f6f7f8f9fa", "is_valid": false},
+{"encoded": "042079bcc625184b05194975c28b66b66b0469f7f6556fb1ac3189a79b40dda32f1f", "is_valid": true, "shown": "pg6mmjiyjmcrsslvykfwnntlaru7p5svn6y2ymmju6nubxndf4pscryd.onion"},
+{"encoded": "040000", "is_valid": false, "refused_for": "BIP155 TORv3 address with length 0 (should be 32)"},
+{"encoded": "0520a2894dabaec08c0051a481a6dac88b64f98232ae42d4b6fd2fa81952dfe36a87", "is_valid": true, "shown": "ukeu3k5oycgaauneqgtnvselmt4yemvoilkln7jpvamvfx7dnkdq.b32.i2p"},
+{"encoded": "050300", "is_valid": false, "refused_for": "BIP155 I2P address with length 3 (should be 32)"},
+{"encoded": "0610fc000001000200030004000500060007", "is_valid": true, "shown": "fc00:1:2:3:4:5:6:7"},
+{"encoded": "0610aa000001000200030004000500060007", "is_valid": false},
+{"encoded": "060100", "is_valid": false, "refused_for": "BIP155 CJDNS address with length 1 (should be 16)"},
+{"encoded": "aafe0000000201020304050607", "is_valid": false, "refused_for": "Address too long: 33554432 > 512"},
+{"encoded": "aa0401020304", "is_valid": false},
+{"encoded": "aa00", "is_valid": false}
+]
+}

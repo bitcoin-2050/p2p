@@ -1,0 +1,130 @@
+[package]
+name = "bitcoin2050-p2p"
+version = "1.0.0"
+description = "Bitcoin's peer-to-peer protocol: v1 and v2 (BIP324) transports, messages, header sync."
+authors = ["Mounir R'Quiba"]
+edition = "2024"
+rust-version = "1.89"
+license = "Apache-2.0"
+homepage = "https://bitcoin2050.org"
+repository = "https://github.com/bitcoin-2050/p2p"
+readme = "README.md"
+keywords = ["bitcoin", "p2p", "bip324", "network", "protocol"]
+categories = ["cryptography::cryptocurrencies", "network-programming"]
+# The files under `tests` are those that the unit tests read.
+include = [
+    "/src/**",
+    "/tests/data/bip324_*.csv",
+    "/tests/data/crypto/bip324_*.json",
+    "/tests/data/crypto/rfc8439_vectors.json",
+    "/tests/data/crypto/chacha20poly1305_seal.json",
+    "/tests/data/crypto/wycheproof/chacha20_poly1305_test.json",
+    "/tests/data/crypto/wycheproof/ecdh_secp256k1_test.json",
+    "/tests/data/crypto/transport_ciphers.json",
+    "/tests/data/crypto/wycheproof/LICENSE",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE",
+    "/NOTICE",
+]
+
+# BIP324 needs ElligatorSwift, ChaCha20, ChaCha20-Poly1305 and HKDF-SHA256: each comes from a
+# library below, and only what BIP324 makes of them is written here
+# (`src/v2_transport/cipher.rs`). Each bound is the
+# version whose changes were read and that the tests judged (official vectors, Wycheproof, OpenSSL's
+# results). Later compatible ones are accepted, so that the projects of others resolve; `Cargo.lock`
+# keeps the ones our own builds use.
+[dependencies]
+# Block headers, blocks, hashes, the bounded reader and the CompactSize writer.
+bitcoin2050-primitives = "1.0.0"
+# Reads that give up in time and lose nothing, on Windows too.
+bitcoin2050-timed-stream = "1.0.0"
+# libsecp256k1, the elliptic curve library of Bitcoin nodes: ElligatorSwift and the x-only ECDH of
+# BIP324 (`secp256k1_ellswift_*`).
+secp256k1 = "0.33.1"
+# ChaCha20, for the lengths and the packets. `zeroize`: the state is wiped on drop.
+chacha20 = { version = "0.10.2", features = ["zeroize"] }
+# Poly1305, which authenticates the long packets on x86-64. `zeroize`: the one-time key and the accumulator are wiped
+# after each packet.
+poly1305 = { version = "0.9.1", features = ["zeroize"] }
+# The arithmetic of Poly1305 for the others, written and proved by a machine.
+fiat-crypto = "0.3.0"
+# HKDF (RFC 5869), for the keys.
+hkdf = "0.13.0"
+# HMAC, under HKDF. Its `zeroize` only wipes the block buffers: its two
+# SHA-256 states are wiped by the feature of `sha2` below.
+hmac = { version = "0.13.0", features = ["zeroize"] }
+# SHA-256, under HMAC. `zeroize`: its state is wiped on drop.
+sha2 = { version = "0.11.3", features = ["zeroize"] }
+# The random source of the operating system, for the ephemeral key and the garbage.
+getrandom = "0.4.4"
+# Wipes our own holders of secrets on drop.
+zeroize = { version = "1.9.2", default-features = false }
+
+# Not called: listed for the features that wipe their secrets.
+# The keystream buffer, which the `zeroize` of `chacha20` does not reach.
+cipher = { version = "0.5.2", features = ["zeroize"] }
+
+[features]
+# For tests: a connection over an open socket with a transport of the test's own, and a sender that
+# encrypts any contents.
+test-support = []
+# INSECURE, for tests and fuzzing only: sessions whose secrets are chosen, the same at each run.
+# Whoever knows them reads and forges everything the connection carries: BIP324 then hides nothing.
+insecure-fixed-secrets = ["test-support"]
+
+[dev-dependencies]
+# ChaCha20-Poly1305 put together by others: the packets must be the same.
+chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["zeroize"] }
+# This crate itself, with its test support. No integration test needs fixed secrets.
+bitcoin2050-p2p = { path = ".", features = ["test-support"] }
+# Reads the test vectors.
+serde_json = "1"
+# Counts what a connection holds.
+dhat = "0.3"
+# Generated messages.
+proptest = "1"
+# The two other sides of the tests and of the comparison: rust-bitcoin's messages, and its
+# BIP324.
+bitcoin = "0.32"
+bip324 = "0.11"
+
+[[bench]]
+name = "comparison"
+harness = false
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unused_must_use = "deny"
+unused_qualifications = "warn"
+unreachable_pub = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Errors are never swallowed, and external data never panics the process.
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+let_underscore_must_use = "deny"
+indexing_slicing = "warn"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+min_ident_chars = "warn"
+# A new variant shows every match that must decide what to do with it.
+wildcard_enum_match_arm = "warn"
+too_many_lines = "warn"
+cognitive_complexity = "warn"
+nonminimal_bool = "warn"
+allow_attributes_without_reason = "warn"
+shadow_unrelated = "warn"
+
+[profile.bench]
+lto = "fat"
+codegen-units = 1
+
+# The fuzz targets are a workspace of their own: they build with nightly and sanitizers.
+[workspace]
+members = ["."]
+exclude = ["fuzz"]

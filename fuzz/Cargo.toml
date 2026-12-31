@@ -1,0 +1,113 @@
+[package]
+name = "bitcoin2050-p2p-fuzz"
+version = "0.0.0"
+description = "Fuzz targets of bitcoin2050-p2p: `cargo +nightly fuzz run <target>`."
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+# The libFuzzer driver cargo-fuzz uses.
+libfuzzer-sys = "0.4"
+# With its test support: fixed secrets, and a sender of any contents.
+bitcoin2050-p2p = { path = "..", features = ["insecure-fixed-secrets"] }
+# The composition of others that `aead_open` compares ours with.
+chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["zeroize"] }
+
+# A workspace of its own: fuzzing builds with nightly and sanitizers.
+[workspace]
+members = ["."]
+
+# The lints of the crate, copied: this workspace cannot inherit them.
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unused_must_use = "deny"
+unused_qualifications = "warn"
+unreachable_pub = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Errors are never swallowed, and external data never panics the process.
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+let_underscore_must_use = "deny"
+indexing_slicing = "warn"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+min_ident_chars = "warn"
+# A new variant shows every match that must decide what to do with it.
+wildcard_enum_match_arm = "warn"
+too_many_lines = "warn"
+cognitive_complexity = "warn"
+nonminimal_bool = "warn"
+allow_attributes_without_reason = "warn"
+shadow_unrelated = "warn"
+
+[[bin]]
+name = "decode_message_payloads"
+path = "fuzz_targets/decode_message_payloads.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "v1_receive"
+path = "fuzz_targets/v1_receive.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "v2_decrypted_contents"
+path = "fuzz_targets/v2_decrypted_contents.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "v2_responder_receive"
+path = "fuzz_targets/v2_responder_receive.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "v2_round_trip"
+path = "fuzz_targets/v2_round_trip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "aead_open"
+path = "fuzz_targets/aead_open.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "header_ahead"
+path = "fuzz_targets/header_ahead.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "v2_tampered_packet"
+path = "fuzz_targets/v2_tampered_packet.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "address_messages"
+path = "fuzz_targets/address_messages.rs"
+test = false
+doc = false
+bench = false
