@@ -1,5 +1,7 @@
 # bitcoin2050-p2p
 
+[![tests](https://github.com/bitcoin-2050/p2p/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/bitcoin-2050/p2p/actions/workflows/tests.yml) [![crates.io](https://img.shields.io/crates/v/bitcoin2050-p2p)](https://crates.io/crates/bitcoin2050-p2p) [![docs.rs](https://img.shields.io/docsrs/bitcoin2050-p2p)](https://docs.rs/bitcoin2050-p2p) [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/bitcoin-2050/p2p/blob/main/LICENSE)
+
 ![With bitcoin2050-p2p, your program calls a Bitcoin node, speaks its language, and gets the blocks, without being a node itself.](https://bitcoin2050.org/pictures/p2p/cover.svg)
 
 Bitcoin nodes talk to each other directly: they say hello, announce blocks, ask for the ones they miss. This crate speaks that language, so that your program can call them and get the blocks, without being a node itself.
